@@ -19,7 +19,7 @@ const userSchema=new mongoose.Schema({
         required:true
     },role:{
         type:String,
-        enum:['Student','Recruiter'],
+       enum: ['student', 'recruiter'],
         required:true
     },profile:{
         bio:{type:String},
