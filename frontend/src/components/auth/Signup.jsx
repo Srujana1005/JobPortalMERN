@@ -1,13 +1,6 @@
-
 import React, { useState } from "react";
-
-import Navbar from "../shared/Navbar";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
-import { Button } from "../ui/button";
-import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import {
+  Loader2,
   BriefcaseBusiness,
   Search,
   Building2,
@@ -20,10 +13,18 @@ import {
   Upload,
   ArrowRight,
 } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import { setLoading } from "@/redux/authSlice";
+import Navbar from "../shared/Navbar";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Button } from "../ui/button";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { USER_API_END_POINT } from "@/utils/constant";
 import { toast } from "sonner";
-const Signup = () => {
 
+const Signup = () => {
   // Form state
   const [input, setInput] = useState({
     fullname: "",
@@ -34,9 +35,10 @@ const Signup = () => {
     file: null,
   });
 
-  const navigate=useNavigate();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const [loading, setLoading] = useState(false);
+  const { loading } = useSelector((state) => state.auth);
 
   // Handle text inputs and radio buttons
   const changeEventHandler = (e) => {
@@ -61,58 +63,58 @@ const Signup = () => {
   // Handle form submission
   const submitHandler = async (e) => {
     e.preventDefault();
-const formData=new FormData();
-formData.append("fullname",input.fullname);
-formData.append("email",input.email);
-formData.append("phoneNumber",input.phoneNumber);
-formData.append("password",input.password);
-formData.append("role",input.role);
-if(input.file){
-  formData.append("file",input.file);
-}
+
+    if (loading) return;
+
+    const formData = new FormData();
+
+    formData.append("fullname", input.fullname);
+    formData.append("email", input.email);
+    formData.append("phoneNumber", input.phoneNumber);
+    formData.append("password", input.password);
+    formData.append("role", input.role);
+
+    if (input.file) {
+      formData.append("file", input.file);
+    }
 
     try {
-     
-      setLoading(true);
+      dispatch(setLoading(true));
 
-      console.log("Signup Data:", input);
+      const res = await axios.post(`${USER_API_END_POINT}/register`, formData, {
+        withCredentials: true,
+      });
 
-      // Backend API integration will go here
-
-      const res = await axios.post(
-  `${USER_API_END_POINT}/register`,
-  formData,
-  {
-    withCredentials: true
-  }
-);
-    if(res.data.success){
-      navigate("/login");
-      toast.success(res.data.message);
-    }
+      if (res.data.success) {
+        toast.success(res.data.message || "Account created successfully!");
+        navigate("/login");
+      } else {
+        toast.error(res.data.message || "Registration failed");
+      }
     } catch (error) {
       console.error("Signup Error:", error);
+
+      toast.error(
+        error.response?.data?.message ||
+          "Registration failed. Please try again.",
+      );
     } finally {
-      setLoading(false);
+      dispatch(setLoading(false));
     }
   };
-
   return (
     <div className="min-h-screen bg-slate-50 overflow-x-hidden">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-5 sm:py-8 lg:py-10">
-
         <div className="grid grid-cols-1 lg:grid-cols-2 bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border border-gray-100">
-
           {/* LEFT SECTION */}
           <section className="relative bg-[#111827] p-6 sm:p-8 md:p-10 lg:p-12 xl:p-14 flex flex-col justify-between overflow-hidden">
-
             <div className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-indigo-600/20 blur-3xl -top-24 -right-20" />
+
             <div className="absolute w-60 h-60 rounded-full bg-blue-500/10 blur-3xl bottom-0 -left-20" />
 
             <div className="relative z-10">
-
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 sm:w-10 sm:h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
                   <BriefcaseBusiness className="text-white w-5 h-5" />
@@ -124,7 +126,6 @@ if(input.file){
               </div>
 
               <div className="mt-8 sm:mt-12 lg:mt-16">
-
                 <p className="text-indigo-400 text-xs sm:text-sm font-semibold uppercase tracking-[2px] sm:tracking-[3px]">
                   Your Career. Your Future.
                 </p>
@@ -134,29 +135,25 @@ if(input.file){
                   <br />
                   Opportunities.
                   <br />
-                  <span className="text-indigo-400">
-                    Shape Your Future.
-                  </span>
+                  <span className="text-indigo-400">Shape Your Future.</span>
                 </h1>
 
                 <p className="text-gray-400 mt-5 max-w-md leading-7 text-sm sm:text-base">
-                  Find the right opportunity, connect with leading
-                  companies, and take the next step towards your
-                  dream career.
+                  Find the right opportunity, connect with leading companies,
+                  and take the next step towards your dream career.
                 </p>
               </div>
             </div>
 
             {/* VISUAL CARDS */}
             <div className="relative z-10 mt-10 sm:mt-12 mb-5 sm:mb-8">
-
               <div className="bg-white/10 border border-white/10 backdrop-blur-xl rounded-2xl p-4 sm:p-5 w-full max-w-sm mx-auto">
-
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-gray-400 text-xs">
                       Career opportunities
                     </p>
+
                     <h3 className="text-white text-base sm:text-lg font-semibold mt-1">
                       Find your next role
                     </h3>
@@ -168,22 +165,28 @@ if(input.file){
                 </div>
 
                 <div className="mt-4 space-y-3">
-
                   <div className="bg-white/10 rounded-xl p-3 flex items-center gap-3 min-w-0">
                     <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-indigo-500/20 flex items-center justify-center">
-                      <BriefcaseBusiness className="text-indigo-300" size={20} />
+                      <BriefcaseBusiness
+                        className="text-indigo-300"
+                        size={20}
+                      />
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <p className="text-white text-sm font-medium truncate">
                         Software Developer
                       </p>
+
                       <p className="text-gray-400 text-xs mt-1">
                         Full-time · Technology
                       </p>
                     </div>
 
-                    <ArrowUpRight className="text-gray-400 shrink-0" size={18} />
+                    <ArrowUpRight
+                      className="text-gray-400 shrink-0"
+                      size={18}
+                    />
                   </div>
 
                   <div className="bg-white/10 rounded-xl p-3 flex items-center gap-3 min-w-0">
@@ -195,14 +198,17 @@ if(input.file){
                       <p className="text-white text-sm font-medium">
                         Top Companies
                       </p>
+
                       <p className="text-gray-400 text-xs mt-1">
                         Explore new opportunities
                       </p>
                     </div>
 
-                    <ArrowUpRight className="text-gray-400 shrink-0" size={18} />
+                    <ArrowUpRight
+                      className="text-gray-400 shrink-0"
+                      size={18}
+                    />
                   </div>
-
                 </div>
               </div>
             </div>
@@ -210,18 +216,12 @@ if(input.file){
             <p className="relative z-10 text-xs text-gray-500">
               © 2026 CareerNest. All rights reserved.
             </p>
-
           </section>
 
           {/* RIGHT SECTION */}
           <section className="flex items-center justify-center p-5 sm:p-8 md:p-10 lg:p-8 xl:p-12">
-
-            {/* FORM */}
-            <form
-              onSubmit={submitHandler}
-              className="w-full max-w-md py-3"
-            >
-
+            {/* SIGNUP FORM */}
+            <form onSubmit={submitHandler} className="w-full max-w-md py-3">
               <div className="mb-7 sm:mb-8">
                 <p className="text-indigo-600 text-xs sm:text-sm font-semibold mb-2">
                   GET STARTED FOR FREE
@@ -321,7 +321,6 @@ if(input.file){
                 <Label className="mb-3 block">Register As</Label>
 
                 <div className="grid grid-cols-2 gap-2 sm:gap-3">
-
                   <label className="flex items-center gap-2 border border-gray-200 rounded-lg p-2.5 sm:p-3 cursor-pointer hover:border-indigo-400 min-w-0">
                     <input
                       type="radio"
@@ -351,11 +350,10 @@ if(input.file){
                       Recruiter
                     </span>
                   </label>
-
                 </div>
               </div>
 
-              {/* PROFILE */}
+              {/* PROFILE PICTURE */}
               <div className="space-y-2 mb-6">
                 <Label htmlFor="profile">Profile Picture</Label>
 
@@ -373,18 +371,16 @@ if(input.file){
                 </div>
               </div>
 
-              {/* SUBMIT */}
+              {/* SUBMIT BUTTON */}
               <Button
                 type="submit"
                 disabled={loading}
                 className="w-full h-11 sm:h-12 bg-indigo-600 hover:bg-indigo-700 rounded-lg font-semibold"
               >
-                {loading ? "Creating Account..." : "Create Account"}
-
-                {!loading && <ArrowRight className="ml-2 h-5 w-5" />}
+                {loading ? "Please Wait..." : "Create Account"}
               </Button>
 
-              {/* LOGIN */}
+              {/* LOGIN LINK */}
               <p className="text-center text-sm text-gray-500 mt-6">
                 Already have an account?{" "}
                 <Link
@@ -399,10 +395,8 @@ if(input.file){
                 <CheckCircle2 size={14} />
                 Your information is securely handled.
               </div>
-
             </form>
           </section>
-
         </div>
       </main>
     </div>

@@ -1,16 +1,7 @@
 
 import React, { useState } from "react";
-
-import Navbar from "../shared/Navbar";
-import { Input } from "../ui/input";
-import { Label } from "../ui/label";
-import { Button } from "../ui/button";
-import { Link ,useNavigate} from "react-router-dom";
-import axios from "axios";
-import { toast } from "sonner";
-import { USER_API_END_POINT } from "../../utils/constant";
-
 import {
+  Loader2,
   BriefcaseBusiness,
   Mail,
   LockKeyhole,
@@ -21,16 +12,29 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import Navbar from "../shared/Navbar";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Button } from "../ui/button";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { toast } from "sonner";
+import { USER_API_END_POINT } from "../../utils/constant";
+import { setLoading } from "@/redux/authSlice";
+import { useDispatch, useSelector } from "react-redux";
+import store from "@/redux/store";
+
 const Login = () => {
+  const { loading } = useSelector((store) => store.auth);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
   // Login form state
   const [input, setInput] = useState({
     email: "",
     password: "",
     role: "student",
   });
-
-  const [loading, setLoading] = useState(false);
 
   // Handle input changes
   const changeEventHandler = (e) => {
@@ -42,38 +46,41 @@ const Login = () => {
     }));
   };
 
-const submitHandler = async (e) => {
-  e.preventDefault();
+  // Handle login submission
+  const submitHandler = async (e) => {
+    e.preventDefault();
 
-  try {
-    setLoading(true);
+    try {
+      dispatch(setLoading(true));
 
-    const res = await axios.post(
-      `${USER_API_END_POINT}/login`,
-      input,
-      {
-        withCredentials: true,
+      const res = await axios.post(
+        `${USER_API_END_POINT}/login`,
+        input,
+        {
+          withCredentials: true,
+        }
+      );
+
+      if (res.data.success) {
+        toast.success(res.data.message);
+        navigate("/");
       }
-    );
+    } catch (error) {
+      console.log("Status:", error.response?.status);
+      console.log(
+        "Backend message:",
+        error.response?.data?.message
+      );
+      console.log("Login error:", error);
 
-    if (res.data.success) {
-      toast.success(res.data.message);
-      navigate("/");
+      toast.error(
+        error.response?.data?.message || "Login failed"
+      );
+    } finally {
+      dispatch(setLoading(false));
     }
-  } catch (error) {
-  console.log("Status:", error.response?.status);
-  console.log("Backend message:", error.response?.data?.message);
-  console.log("Login error:", error);
+  };
 
-  toast.error(
-    error.response?.data?.message || "Login failed"
-  );
-} finally {
-    setLoading(false);
-  }
-};
-
-  
   return (
     <div className="min-h-screen bg-slate-50 overflow-x-hidden">
       <Navbar />
@@ -92,7 +99,6 @@ const submitHandler = async (e) => {
             <div className="relative z-10">
 
               <div className="flex items-center gap-2">
-
                 <div className="w-9 h-9 sm:w-10 sm:h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
                   <BriefcaseBusiness className="text-white w-5 h-5" />
                 </div>
@@ -100,7 +106,6 @@ const submitHandler = async (e) => {
                 <span className="text-white text-xl sm:text-2xl font-bold">
                   CareerNest
                 </span>
-
               </div>
 
               <div className="mt-8 sm:mt-12 lg:mt-16">
@@ -340,13 +345,17 @@ const submitHandler = async (e) => {
                 disabled={loading}
                 className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 rounded-lg font-semibold"
               >
-
-                {loading ? "Logging in..." : "Login"}
-
-                {!loading && (
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Please Wait...
+                  </>
+                ) : (
+                  <>
+                    Login
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </>
                 )}
-
               </Button>
 
               {/* SIGNUP LINK */}

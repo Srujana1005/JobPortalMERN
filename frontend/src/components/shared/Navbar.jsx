@@ -25,8 +25,7 @@ const Navbar = () => {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <nav className="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
-
+    <nav className="font-sans w-full bg-white border-b border-gray-100 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* MAIN NAVBAR */}
@@ -42,16 +41,14 @@ const Navbar = () => {
               <BriefcaseBusiness className="text-white w-5 h-5" />
             </div>
 
-            <h1 className="text-xl md:text-2xl font-bold tracking-tight text-gray-900">
+            <span className="font-sans text-xl md:text-2xl font-bold tracking-tight text-gray-900">
               Career<span className="text-indigo-600">Nest</span>
-            </h1>
+            </span>
           </Link>
 
           {/* DESKTOP NAVIGATION */}
           <div className="hidden md:flex items-center gap-8 lg:gap-10">
-
             <ul className="flex items-center gap-6 lg:gap-8 text-sm lg:text-[15px] font-medium text-gray-600">
-
               <li>
                 <Link
                   to="/"
@@ -78,26 +75,24 @@ const Navbar = () => {
                   Browse
                 </Link>
               </li>
-
             </ul>
           </div>
 
           {/* DESKTOP AUTH BUTTONS */}
           <div className="hidden md:flex items-center gap-3">
-
             {!user ? (
               <>
                 <Link to="/login">
                   <Button
                     variant="outline"
-                    className="border-gray-200 text-gray-700 hover:text-indigo-600 hover:border-indigo-300 rounded-lg px-5"
+                    className="font-sans border-gray-200 text-gray-700 hover:text-indigo-600 hover:border-indigo-300 rounded-lg px-5"
                   >
                     Login
                   </Button>
                 </Link>
 
                 <Link to="/signup">
-                  <Button className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-5">
+                  <Button className="font-sans bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-5">
                     Sign Up
                   </Button>
                 </Link>
@@ -109,18 +104,22 @@ const Navbar = () => {
                     <Avatar className="h-10 w-10 border border-gray-200">
                       <AvatarImage src="https://github.com/shadcn.png" />
                     </Avatar>
+
                     <ChevronDown className="w-4 h-4 text-gray-500" />
                   </button>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-72 p-4 mr-5">
+                <PopoverContent className="font-sans w-72 p-4 mr-5">
                   <div className="flex items-center gap-3 pb-4 border-b">
                     <Avatar className="h-12 w-12">
                       <AvatarImage src="https://github.com/shadcn.png" />
                     </Avatar>
 
                     <div>
-                      <h4 className="font-semibold">Srujana MernStack</h4>
+                      <p className="font-sans font-semibold text-gray-900">
+                        Srujana MernStack
+                      </p>
+
                       <p className="text-xs text-gray-500">
                         srujana@example.com
                       </p>
@@ -144,12 +143,10 @@ const Navbar = () => {
                 </PopoverContent>
               </Popover>
             )}
-
           </div>
 
           {/* MOBILE MENU BUTTON */}
           <div className="flex items-center gap-3 md:hidden">
-
             {user && (
               <Avatar className="h-9 w-9">
                 <AvatarImage src="https://github.com/shadcn.png" />
@@ -162,13 +159,8 @@ const Navbar = () => {
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMenuOpen}
             >
-              {isMenuOpen ? (
-                <X size={24} />
-              ) : (
-                <Menu size={24} />
-              )}
+              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
-
           </div>
         </div>
 
@@ -178,7 +170,6 @@ const Navbar = () => {
 
             {/* MOBILE NAV LINKS */}
             <ul className="flex flex-col gap-1 text-sm font-medium text-gray-700">
-
               <li>
                 <Link
                   to="/"
@@ -208,32 +199,28 @@ const Navbar = () => {
                   Browse
                 </Link>
               </li>
-
             </ul>
 
             {/* MOBILE AUTH */}
             {!user ? (
               <div className="flex flex-col gap-3 mt-4 px-4 pt-4 border-t border-gray-100">
-
                 <Link to="/login" onClick={closeMenu}>
                   <Button
                     variant="outline"
-                    className="w-full border-gray-200 rounded-lg"
+                    className="font-sans w-full border-gray-200 rounded-lg"
                   >
                     Login
                   </Button>
                 </Link>
 
                 <Link to="/signup" onClick={closeMenu}>
-                  <Button className="w-full bg-indigo-600 hover:bg-indigo-700 rounded-lg">
+                  <Button className="font-sans w-full bg-indigo-600 hover:bg-indigo-700 rounded-lg">
                     Sign Up
                   </Button>
                 </Link>
-
               </div>
             ) : (
               <div className="mt-4 pt-4 border-t border-gray-100 px-4 space-y-2">
-
                 <Link
                   to="/profile"
                   onClick={closeMenu}
@@ -250,13 +237,10 @@ const Navbar = () => {
                   <LogOut size={18} />
                   Logout
                 </button>
-
               </div>
             )}
-
           </div>
         )}
-
       </div>
     </nav>
   );
