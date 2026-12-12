@@ -20,7 +20,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "sonner";
 import { USER_API_END_POINT } from "../../utils/constant";
-import { setLoading } from "@/redux/authSlice";
+import { setLoading ,setAuthUser} from "@/redux/authSlice";
 import { useDispatch, useSelector } from "react-redux";
 import store from "@/redux/store";
 
@@ -62,6 +62,7 @@ const Login = () => {
       );
 
       if (res.data.success) {
+        dispatch(setAuthUser(res.data.user))
         toast.success(res.data.message);
         navigate("/");
       }

@@ -15,8 +15,11 @@ import {
   Avatar,
   AvatarFallback,
 } from "@/components/ui/avatar";
+import { useNavigate } from "react-router-dom";
 
 const Job = () => {
+  const navigate=useNavigate();
+  const jobId="esdrfghbjnm";
   return (
     <div
       className="group bg-slate-50 border border-slate-200 rounded-xl p-5
@@ -104,7 +107,7 @@ const Job = () => {
 
       {/* Action Buttons */}
       <div className="flex items-center gap-3 pt-4 border-t border-slate-200">
-        <Button
+        <Button onClick={()=>navigate('/description/${jobId}')}
           className="font-sans flex-1 bg-indigo-600 hover:bg-indigo-700
           text-white rounded-lg transition-all duration-200"
         >

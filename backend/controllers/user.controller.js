@@ -2,6 +2,8 @@ import { User } from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
+import cloudinary from "../config/cloudinary.js";
+
 export const register = async (req, res) => {
   try {
     const { fullname, email, phoneNumber, password, role } = req.body;
@@ -158,52 +160,132 @@ export const logout=async (req,res)=>{
         console.log(error);
     }
 }
-export const updateprofile=async (req,res)=>{
-    try {
-        const {fullname,email,phoneNumber,bio,skills}=req.body;
-        const file=req.file;
-       
 
-    let skillsArray;
-    if(skills){
-        skillsArray=skills.split(",");
+
+
+
+export const updateprofile = async (req, res) => {
+  try {
+    const { fullname, email, phoneNumber, bio, skills } = req.body;
+    const userId = req.id;
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found.",
+        success: false,
+      });
     }
 
-
-        
-        const userId=req.id;
-        let user=await User.findById(userId);
-        if(!user){
-            return res.status(400).json({
-                message:"User not found.",
-                success:false
-            })
-        }
-        if(fullname) user.fullname=fullname
-
-        
-        if(email) user.email=email
-        if(phoneNumber) user.phoneNumber=phoneNumber
-        if(bio) user.profile.bio=bio
-        if(skills) user.profile.skills=skillsArray
-
-        await user.save();
-        user={
-        _id:user._id,
-        fullname:user.fullname,
-        email:user.email,
-        phoneNumber:user.phoneNumber,
-        role:user.role,
-        profile:user.profile
+    if (fullname !== undefined) {
+      user.fullname = fullname.trim();
     }
-return res.status(200).json({
-    message:"Profile upadated successfully.",
-    user,
-    success:true
-})
-        
 
-    } catch (error) {
-        console.log(error);
+    if (email !== undefined) {
+      const normalizedEmail = email.trim().toLowerCase();
+
+      const existingUser = await User.findOne({
+        email: normalizedEmail,
+        _id: { $ne: userId },
+      });
+
+      if (existingUser) {
+        return res.status(400).json({
+          message: "Email is already in use.",
+          success: false,
+        });
+      }
+
+      user.email = normalizedEmail;
     }
-}
+
+    if (phoneNumber !== undefined) {
+      const parsedPhone = Number(phoneNumber);
+
+      if (!Number.isFinite(parsedPhone)) {
+        return res.status(400).json({
+          message: "Invalid phone number.",
+          success: false,
+        });
+      }
+
+      user.phoneNumber = parsedPhone;
+    }
+
+    if (!user.profile) {
+      user.profile = {};
+    }
+
+    if (bio !== undefined) {
+      user.profile.bio = bio;
+    }
+
+    if (skills !== undefined) {
+      user.profile.skills = skills
+        .split(",")
+        .map((skill) => skill.trim())
+        .filter(Boolean);
+    }
+
+    // Upload resume to Cloudinary
+    if (req.file) {
+      if (req.file.mimetype !== "application/pdf") {
+        return res.status(400).json({
+          message: "Only PDF resumes are allowed.",
+          success: false,
+        });
+      }
+
+      const originalName = req.file.originalname;
+
+      const safeName = originalName
+        .replace(/\.pdf$/i, "")
+        .replace(/[^a-zA-Z0-9_-]/g, "_");
+
+      const uploadResult = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          {
+            resource_type: "raw",
+            folder: "careernest/resumes",
+            public_id: `${userId}_${Date.now()}_${safeName}.pdf`,
+          },
+          (error, result) => {
+            if (error) return reject(error);
+            resolve(result);
+          }
+        );
+
+        stream.end(req.file.buffer);
+      });
+
+      user.profile.resume = uploadResult.secure_url;
+      user.profile.resumeOriginalName = originalName;
+    }
+
+    await user.save();
+
+    const updatedUser = {
+      _id: user._id,
+      fullname: user.fullname,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
+      role: user.role,
+      profile: user.profile,
+    };
+
+    return res.status(200).json({
+      message: "Profile updated successfully.",
+      user: updatedUser,
+      success: true,
+    });
+
+  } catch (error) {
+    console.error("Profile update error:", error);
+
+    return res.status(500).json({
+      message: "Profile update failed.",
+      success: false,
+    });
+  }
+};
