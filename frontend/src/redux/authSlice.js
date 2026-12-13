@@ -3,6 +3,7 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { USER_API_END_POINT } from "../utils/constant";
 
+// UPDATE PROFILE
 export const updateProfile = createAsyncThunk(
   "auth/updateProfile",
   async (formData, { rejectWithValue }) => {
@@ -16,22 +17,30 @@ export const updateProfile = createAsyncThunk(
       );
 
       return res.data;
+
     } catch (error) {
+      console.error(
+        "Profile update error:",
+        error.response?.data || error
+      );
+
       return rejectWithValue(
         error.response?.data?.message ||
         error.message ||
-        "Profile update failed"
+        "Profile update failed."
       );
     }
   }
 );
 
+// AUTH SLICE
 const authSlice = createSlice({
   name: "auth",
 
   initialState: {
     loading: false,
     user: null,
+
     profileUpdateLoading: false,
     profileUpdateError: null,
   },
@@ -48,28 +57,35 @@ const authSlice = createSlice({
 
   extraReducers: (builder) => {
     builder
-      // REQUEST STARTED
+
+      // PROFILE UPDATE PENDING
       .addCase(updateProfile.pending, (state) => {
         state.profileUpdateLoading = true;
         state.profileUpdateError = null;
       })
 
-      // REQUEST SUCCESS
+      // PROFILE UPDATE SUCCESS
       .addCase(updateProfile.fulfilled, (state, action) => {
         state.profileUpdateLoading = false;
         state.profileUpdateError = null;
 
+        // Update Redux user with latest backend data
         state.user = action.payload.user;
       })
 
-      // REQUEST FAILED
+      // PROFILE UPDATE FAILED
       .addCase(updateProfile.rejected, (state, action) => {
         state.profileUpdateLoading = false;
-        state.profileUpdateError = action.payload;
+
+        state.profileUpdateError =
+          action.payload || "Profile update failed.";
       });
   },
 });
 
-export const { setLoading, setAuthUser } = authSlice.actions;
+export const {
+  setLoading,
+  setAuthUser,
+} = authSlice.actions;
 
 export default authSlice.reducer;

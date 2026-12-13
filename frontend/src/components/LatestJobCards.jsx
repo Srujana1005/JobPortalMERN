@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-const LatestJobCards = () => {
+const LatestJobCards = ({job}) => {
   return (
     <div
       className="group relative bg-slate-50 border border-slate-200 rounded-xl p-5
@@ -33,12 +33,12 @@ const LatestJobCards = () => {
 
           <div>
             <h3 className="font-sans text-sm font-semibold text-slate-800">
-              Company Name
+              {job?.company?.name}
             </h3>
 
             <p className="font-sans text-xs text-slate-500 flex items-center gap-1 mt-1">
               <MapPin size={13} />
-              India
+              {job?.location}
             </p>
           </div>
         </div>
@@ -58,11 +58,11 @@ const LatestJobCards = () => {
           className="font-sans text-lg font-semibold text-slate-800 mb-2
           group-hover:text-indigo-700 transition-colors duration-300"
         >
-          Full Stack Developer
+          {job?.title}
         </h2>
 
         <p className="font-sans text-sm text-slate-500 leading-relaxed">
-          Build scalable web applications and develop modern user experiences.
+         {job?.description}
         </p>
       </div>
 
@@ -72,14 +72,14 @@ const LatestJobCards = () => {
           variant="secondary"
           className="font-sans bg-indigo-100/70 text-indigo-700 hover:bg-indigo-100/70"
         >
-          12 Positions
+          {job?.position}
         </Badge>
 
         <Badge
           variant="secondary"
           className="font-sans bg-slate-200/70 text-slate-700 hover:bg-slate-200/70"
         >
-          Full Time
+        {job?.jobType}
         </Badge>
 
         <Badge
@@ -87,7 +87,7 @@ const LatestJobCards = () => {
           className="font-sans bg-emerald-100/70 text-emerald-700 hover:bg-emerald-100/70"
         >
           <IndianRupee size={12} className="mr-0.5" />
-          12 LPA
+          {job?.salary}
         </Badge>
       </div>
     </div>

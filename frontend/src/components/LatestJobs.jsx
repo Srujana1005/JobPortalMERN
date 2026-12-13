@@ -1,13 +1,13 @@
 
 import React from "react";
 import LatestJobCards from "./LatestJobCards";
-
-const randomJobs = [1, 2, 3, 4, 5, 6];
+import { useSelector } from "react-redux";
 
 const LatestJobs = () => {
+  const { allJobs } = useSelector((state) => state.jobs);
+
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Section Heading */}
       <div className="mb-9">
         <h1 className="font-serif text-3xl md:text-4xl font-semibold text-slate-900">
           Latest and Top Job Openings
@@ -18,17 +18,22 @@ const LatestJobs = () => {
         </p>
       </div>
 
-      {/* Job Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {randomJobs.map((item, index) => (
-          <div
-            key={item}
-            className="animate-[fadeUp_0.5s_ease-out_both]"
-            style={{ animationDelay: `${index * 100}ms` }}
-          >
-            <LatestJobCards />
-          </div>
-        ))}
+        {allJobs?.length > 0 ? (
+          allJobs.slice(0, 6).map((job, index) => (
+            <div
+              key={job._id}
+              className="animate-[fadeUp_0.5s_ease-out_both]"
+              style={{ animationDelay: `${index * 100}ms` }}
+            >
+              <LatestJobCards job={job} />
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-500 col-span-full">
+            No jobs available right now.
+          </p>
+        )}
       </div>
     </section>
   );

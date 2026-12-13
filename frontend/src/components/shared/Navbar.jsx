@@ -37,26 +37,34 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const { user } = useSelector((state) => state.auth);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const closeMenu = () => setIsMenuOpen(false);
 
-  // Logout handler
+  // LOGOUT HANDLER
   const logoutHandler = async () => {
     try {
       const res = await axios.get(
         `${USER_API_END_POINT}/logout`,
-        { withCredentials: true }
+        {
+          withCredentials: true,
+        }
       );
 
       if (res.data.success) {
         dispatch(setAuthUser(null));
-        toast.success(res.data.message || "Logged out successfully");
+
+        toast.success(
+          res.data.message || "Logged out successfully"
+        );
+
         navigate("/login");
       }
     } catch (error) {
-      console.log("Logout error:", error);
+      console.error("Logout error:", error);
+
       toast.error(
         error.response?.data?.message || "Logout failed"
       );
@@ -65,10 +73,11 @@ const Navbar = () => {
     }
   };
 
-  // User details
+  // USER DETAILS
   const fullName = user?.fullname || "User";
   const email = user?.email || "";
-  const profilePhoto = user?.profile?.profilePhoto;
+
+  const profilePhoto = user?.profile?.profilePhoto || "";
 
   const initials = fullName
     .split(" ")
@@ -80,18 +89,23 @@ const Navbar = () => {
 
   const isRecruiter = user?.role === "recruiter";
 
-  // Reusable avatar
+  // REUSABLE AVATAR
   const UserAvatar = ({ size = "h-10 w-10" }) => (
     <Avatar className={`${size} border border-gray-200`}>
-      <AvatarImage src={profilePhoto} alt={fullName} />
+      <AvatarImage
+        src={profilePhoto || undefined}
+        alt={fullName}
+      />
+
       <AvatarFallback className="bg-indigo-100 text-indigo-700 font-semibold">
-        {initials}
+        {initials || "U"}
       </AvatarFallback>
     </Avatar>
   );
 
   return (
     <nav className="font-sans w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* MAIN NAVBAR */}
@@ -115,6 +129,7 @@ const Navbar = () => {
           {/* DESKTOP NAVIGATION */}
           <div className="hidden md:flex items-center">
             <ul className="flex items-center gap-6 lg:gap-8 text-sm lg:text-[15px] font-medium text-gray-600">
+
               <li>
                 <Link
                   to="/"
@@ -141,11 +156,13 @@ const Navbar = () => {
                   Browse
                 </Link>
               </li>
+
             </ul>
           </div>
 
           {/* DESKTOP AUTH */}
           <div className="hidden md:flex items-center gap-3">
+
             {!user ? (
               <>
                 <Link to="/login">
@@ -165,9 +182,14 @@ const Navbar = () => {
               </>
             ) : (
               <Popover>
+
                 <PopoverTrigger asChild>
-                  <button className="flex items-center gap-2 outline-none rounded-full hover:bg-gray-50 p-1.5 transition-colors">
+                  <button
+                    className="flex items-center gap-2 outline-none rounded-full hover:bg-gray-50 p-1.5 transition-colors"
+                    aria-label="Open user menu"
+                  >
                     <UserAvatar />
+
                     <ChevronDown className="w-4 h-4 text-gray-500" />
                   </button>
                 </PopoverTrigger>
@@ -176,8 +198,10 @@ const Navbar = () => {
                   align="end"
                   className="w-72 p-4 mr-2"
                 >
+
                   {/* USER DETAILS */}
                   <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
+
                     <UserAvatar size="h-12 w-12" />
 
                     <div className="min-w-0">
@@ -197,6 +221,7 @@ const Navbar = () => {
 
                   {/* PROFILE OPTIONS */}
                   <div className="flex flex-col gap-1 pt-3">
+
                     <Link
                       to="/profile"
                       className="flex items-center gap-3 p-2.5 rounded-lg text-sm text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
@@ -230,6 +255,7 @@ const Navbar = () => {
                       <LogOut size={18} />
                       Logout
                     </button>
+
                   </div>
                 </PopoverContent>
               </Popover>
@@ -238,6 +264,7 @@ const Navbar = () => {
 
           {/* MOBILE MENU BUTTON */}
           <div className="flex items-center gap-3 md:hidden">
+
             {user && <UserAvatar size="h-9 w-9" />}
 
             <button
@@ -246,9 +273,14 @@ const Navbar = () => {
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={isMenuOpen}
             >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              {isMenuOpen ? (
+                <X size={24} />
+              ) : (
+                <Menu size={24} />
+              )}
             </button>
           </div>
+
         </div>
 
         {/* MOBILE MENU */}
@@ -259,6 +291,7 @@ const Navbar = () => {
             {user && (
               <>
                 <div className="flex items-center gap-3 px-4 pb-5">
+
                   <UserAvatar size="h-12 w-12" />
 
                   <div className="min-w-0">
@@ -323,15 +356,16 @@ const Navbar = () => {
                       Logout
                     </span>
                   </button>
+
                 </div>
 
-                {/* DIVIDER */}
                 <div className="border-t border-gray-100 my-2" />
               </>
             )}
 
             {/* MAIN NAVIGATION */}
             <ul className="flex flex-col gap-1 px-4 py-2 text-sm font-medium text-gray-700">
+
               <li>
                 <Link
                   to="/"
@@ -361,11 +395,13 @@ const Navbar = () => {
                   Browse
                 </Link>
               </li>
+
             </ul>
 
-            {/* MOBILE AUTH FOR LOGGED-OUT USERS */}
+            {/* MOBILE AUTH */}
             {!user && (
               <div className="flex flex-col gap-3 mt-3 px-4 pt-4 border-t border-gray-100">
+
                 <Link to="/login" onClick={closeMenu}>
                   <Button
                     variant="outline"
@@ -380,10 +416,13 @@ const Navbar = () => {
                     Sign Up
                   </Button>
                 </Link>
+
               </div>
             )}
+
           </div>
         )}
+
       </div>
     </nav>
   );

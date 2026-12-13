@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from "./shared/Navbar";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -24,6 +24,7 @@ import {
   X,
   Upload,
   Save,
+  Camera,
 } from "lucide-react";
 
 import AppliedJobTable from "./AppliedJobTable";
@@ -42,7 +43,10 @@ const Profile = () => {
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [skillsInput, setSkillsInput] = useState("");
+
   const [resumeFile, setResumeFile] = useState(null);
+  const [profilePhotoFile, setProfilePhotoFile] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
 
   const skills = user?.profile?.skills || [];
   const isResume = user?.profile?.resume;
@@ -57,43 +61,82 @@ const Profile = () => {
     .slice(0, 2)
     .toUpperCase();
 
-  // Open edit modal with latest Redux user details
+  // Clean up temporary image preview URL
+  useEffect(() => {
+    return () => {
+      if (photoPreview) {
+        URL.revokeObjectURL(photoPreview);
+      }
+    };
+  }, [photoPreview]);
+
+  // Open edit modal
   const handleEdit = () => {
     setFullname(user?.fullname || "");
     setEmail(user?.email || "");
     setPhoneNumber(user?.phoneNumber || "");
     setSkillsInput(user?.profile?.skills?.join(", ") || "");
+
     setResumeFile(null);
+    setProfilePhotoFile(null);
+    setPhotoPreview("");
+
     setOpen(true);
   };
 
-  // Handle PDF selection
+  // Handle profile photo selection
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Please select JPG, PNG or WEBP image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error("Profile photo must be smaller than 2 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setProfilePhotoFile(file);
+
+    const previewURL = URL.createObjectURL(file);
+    setPhotoPreview(previewURL);
+  };
+
+  // Handle resume selection
   const handleResumeChange = (e) => {
     const file = e.target.files?.[0];
 
-    if (!file) {
-      setResumeFile(null);
-      return;
-    }
+    if (!file) return;
 
     if (file.type !== "application/pdf") {
       toast.error("Please select a PDF file.");
       e.target.value = "";
-      setResumeFile(null);
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Resume must be smaller than 5 MB.");
       e.target.value = "";
-      setResumeFile(null);
       return;
     }
 
     setResumeFile(file);
   };
 
-  // Submit profile update through Redux Toolkit
+  // Submit profile update
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -108,6 +151,10 @@ const Profile = () => {
       formData.append("file", resumeFile);
     }
 
+    if (profilePhotoFile) {
+      formData.append("profilePhoto", profilePhotoFile);
+    }
+
     try {
       const res = await dispatch(updateProfile(formData)).unwrap();
 
@@ -116,6 +163,8 @@ const Profile = () => {
       );
 
       setResumeFile(null);
+      setProfilePhotoFile(null);
+      setPhotoPreview("");
       setOpen(false);
     } catch (error) {
       toast.error(error || "Profile update failed.");
@@ -342,6 +391,53 @@ const Profile = () => {
 
             {/* EDIT FORM */}
             <form onSubmit={handleSubmit} className="p-5 space-y-4">
+
+              {/* PROFILE PHOTO UPLOAD */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-3">
+                  Profile Photo
+                </label>
+
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-20 w-20 border border-gray-200">
+                    <AvatarImage
+                      src={
+                        photoPreview ||
+                        user?.profile?.profilePhoto
+                      }
+                      alt="Profile preview"
+                    />
+
+                    <AvatarFallback className="bg-indigo-100 text-indigo-700 font-semibold text-xl">
+                      {initials || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="flex-1">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-gray-200 hover:border-indigo-400 hover:text-indigo-600 cursor-pointer text-sm font-medium transition-colors">
+                      <Camera size={16} />
+                      Change Photo
+
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={handlePhotoChange}
+                      />
+                    </label>
+
+                    <p className="text-xs text-gray-400 mt-2">
+                      JPG, PNG or WEBP · Maximum 2 MB
+                    </p>
+
+                    {profilePhotoFile && (
+                      <p className="text-xs text-green-600 mt-1">
+                        Photo selected successfully.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
 
               {/* FULL NAME */}
               <div>

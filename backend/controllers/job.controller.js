@@ -62,29 +62,51 @@ export const getAllJobs=async (req,res) =>{
          console.log(error);
     }
 }
-export const getJobById=async (req,res)=>{
-    try {
-        const jobId=req.params.id;
-        const job=await Job.findById(jobId);
-        if(!job){
-             return res.status(404).json({
-            message:"Jobs not found.",
-          
-            success:false
-        });
-        }
-          return res.status(200).json({
-            job,
-            success:true
-        })
-    } catch (error) {
-        console.log(error);
-         return res.status(500).json({
-            message: "Internal server error",
-            success: false
-        });
+
+
+
+import mongoose from "mongoose";
+
+export const getJobById = async (req, res) => {
+  try {
+    const jobId = req.params.id;
+
+    if (!jobId || !mongoose.Types.ObjectId.isValid(jobId)) {
+      return res.status(400).json({
+        message: "Invalid job ID",
+        success: false,
+      });
     }
-}
+
+    const job = await Job.findById(jobId)
+      .populate("company")
+      .populate({
+        path: "applications",
+        select: "applicant status",
+      });
+
+    if (!job) {
+      return res.status(404).json({
+        message: "Job not found",
+        success: false,
+      });
+    }
+
+    return res.status(200).json({
+      job,
+      success: true,
+    });
+  } catch (error) {
+    console.error("Get job by ID error:", error);
+
+    return res.status(500).json({
+      message: "Internal server error",
+      success: false,
+    });
+  }
+};
+
+
 
 export const getAdminJobs=async (req,res)=>{
     try {
