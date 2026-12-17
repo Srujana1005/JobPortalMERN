@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import { USER_API_END_POINT } from "../../utils/constant";
 import { setLoading ,setAuthUser} from "@/redux/authSlice";
 import { useDispatch, useSelector } from "react-redux";
-import store from "@/redux/store";
+
 
 const Login = () => {
   const { loading } = useSelector((store) => store.auth);

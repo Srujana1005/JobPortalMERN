@@ -1,13 +1,60 @@
-import { configureStore } from "@reduxjs/toolkit";
-import authSlice from "./authSlice";
-import jobSlice from "./jobSlice";
+
+import { configureStore, combineReducers } from "@reduxjs/toolkit";
+import authReducer from "./authSlice";
+import jobReducer from "./jobSlice";
+
+import {
+  persistStore,
+  persistReducer,
+  FLUSH,
+  REHYDRATE,
+  PAUSE,
+  PERSIST,
+  PURGE,
+  REGISTER,
+} from "redux-persist";
+
+import storageModule from "redux-persist/lib/storage";
+
+const storage = storageModule.default || storageModule;
+console.log("Storage object:", storage);
+console.log("getItem:", typeof storage?.getItem);
+console.log("setItem:", typeof storage?.setItem);
+
+const rootReducer = combineReducers({
+  auth: authReducer,
+  jobs: jobReducer,
+});
+
+const persistConfig = {
+  key: "root",
+  version: 1,
+  storage,
+};
+
+const persistedReducer = persistReducer(
+  persistConfig,
+  rootReducer
+);
 
 const store = configureStore({
-  reducer: {
-    auth: authSlice,
-    jobs: jobSlice,
-  },
-  devTools: true,
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        ignoredActions: [
+          FLUSH,
+          REHYDRATE,
+          PAUSE,
+          PERSIST,
+          PURGE,
+          REGISTER,
+        ],
+      },
+    }),
 });
+
+// Create persistor AFTER store
+export const persistor = persistStore(store);
 
 export default store;
