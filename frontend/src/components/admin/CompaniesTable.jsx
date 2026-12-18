@@ -1,5 +1,6 @@
 
 import React from "react";
+
 import {
   Table,
   TableBody,
@@ -23,26 +24,14 @@ import {
 } from "../ui/popover";
 
 import { Edit2, MoreHorizontal } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-const CompaniesTable = () => {
-  // Temporary data until API integration
-  const companies = [
-    {
-      id: 1,
-      name: "Google",
-      date: "18 Jul 2024",
-      logo: "",
-    },
-    {
-      id: 2,
-      name: "Microsoft",
-      date: "12 Aug 2024",
-      logo: "",
-    },
-  ];
+const CompaniesTable = ({ companies = [] }) => {
+  const navigate = useNavigate();
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+
       <Table>
         <TableCaption className="text-gray-500 text-xs py-4">
           List of your recently registered companies
@@ -50,6 +39,7 @@ const CompaniesTable = () => {
 
         <TableHeader>
           <TableRow className="bg-gray-50 hover:bg-gray-50">
+
             <TableHead className="text-gray-600 font-semibold pl-6">
               Logo
             </TableHead>
@@ -65,22 +55,32 @@ const CompaniesTable = () => {
             <TableHead className="text-gray-600 font-semibold text-right pr-6">
               Action
             </TableHead>
+
           </TableRow>
         </TableHeader>
 
         <TableBody>
+
           {companies.length > 0 ? (
             companies.map((company) => (
+
               <TableRow
-                key={company.id}
+                key={company._id}
                 className="hover:bg-gray-50/70 transition-colors"
               >
+
                 <TableCell className="pl-6 py-4">
                   <Avatar className="h-10 w-10 rounded-lg border border-gray-200">
-                    <AvatarImage src={company.logo} alt={company.name} />
+
+                    <AvatarImage
+                      src={company.logo}
+                      alt={company.name}
+                    />
+
                     <AvatarFallback className="rounded-lg bg-indigo-50 text-indigo-600 font-semibold">
-                      {company.name.charAt(0)}
+                      {company.name?.charAt(0)?.toUpperCase()}
                     </AvatarFallback>
+
                   </Avatar>
                 </TableCell>
 
@@ -89,10 +89,17 @@ const CompaniesTable = () => {
                 </TableCell>
 
                 <TableCell className="text-gray-500 text-sm">
-                  {company.date}
+                  {company.createdAt
+                    ? new Date(company.createdAt).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })
+                    : "—"}
                 </TableCell>
 
                 <TableCell className="text-right pr-6">
+
                   <Popover>
                     <PopoverTrigger asChild>
                       <button className="p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-900 transition-colors">
@@ -100,20 +107,28 @@ const CompaniesTable = () => {
                       </button>
                     </PopoverTrigger>
 
-                    <PopoverContent
-                      align="end"
-                      className="w-40 p-1.5"
-                    >
-                      <button className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 rounded-md hover:bg-indigo-50 hover:text-indigo-600 transition-colors">
+                    <PopoverContent align="end" className="w-40 p-1.5">
+
+                      <button
+                        onClick={() =>
+                          navigate(`/admin/companies/${company._id}`)
+                        }
+                        className="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-700 rounded-md hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                      >
                         <Edit2 size={15} />
                         Edit Company
                       </button>
+
                     </PopoverContent>
                   </Popover>
+
                 </TableCell>
+
               </TableRow>
+
             ))
           ) : (
+
             <TableRow>
               <TableCell
                 colSpan={4}
@@ -122,7 +137,9 @@ const CompaniesTable = () => {
                 No companies registered yet.
               </TableCell>
             </TableRow>
+
           )}
+
         </TableBody>
       </Table>
     </div>

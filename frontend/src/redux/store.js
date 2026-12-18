@@ -2,7 +2,7 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import authReducer from "./authSlice";
 import jobReducer from "./jobSlice";
-
+import companyReducer from "./companySlice"
 import {
   persistStore,
   persistReducer,
@@ -24,6 +24,7 @@ console.log("setItem:", typeof storage?.setItem);
 const rootReducer = combineReducers({
   auth: authReducer,
   jobs: jobReducer,
+  company:companyReducer
 });
 
 const persistConfig = {
